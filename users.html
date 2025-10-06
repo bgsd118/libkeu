@@ -1,0 +1,65 @@
+<!doctype html><html lang="id"><head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <!-- Auto-redirect to mobile version when accessed from a mobile device. -->
+    <script>
+      (function() {
+        const isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) || window.innerWidth < 640;
+        if (isMobile && !/\/mobile\//.test(location.pathname)) {
+          const mapping = {
+            'index.html': 'mobile/index.html',
+            'entries.html': 'mobile/jurnal.html',
+            'reports.html': 'mobile/laporan.html',
+            'payroll.html': 'mobile/payroll.html',
+            'projects.html': 'mobile/index.html',
+            'accounts.html': 'mobile/index.html',
+            'users.html': 'mobile/pegawai.html'
+          };
+          const file = location.pathname.split('/').pop();
+          const target = mapping[file] || 'mobile/index.html';
+          location.href = target + location.search;
+        }
+      })();
+    </script>
+<title>User</title><link rel="stylesheet" href="styles.css"/></head>
+<body>
+
+<header class="header">
+  <div class="brand"><img src="assets/logo.png" alt="Logo"/><div class="title"><span>PT. Losari Indah Baliem</span><small>KEU LIB</small></div></div>
+  <nav class="nav">
+    <a class="btn" href="index.html">Dashboard</a>
+    <a class="btn" href="entries.html">Jurnal</a>
+    <a class="btn" href="reports.html">Laporan</a>
+    <a class="btn" href="payroll.html">Payroll</a>
+    <a class="btn" href="employees.html">Karyawan</a>
+    <a class="btn" href="projects.html" data-role="manager">Proyek</a>
+    <a class="btn" href="accounts.html" data-role="manager">Akun</a>
+    <a class="btn active" href="users.html">User</a>
+  </nav>
+  <div class="user"><div id="currentUser">-</div>&nbsp;<span class="muted" id="currentRole">-</span>&nbsp;<button class="btn secondary" id="logoutBtn">Keluar</button></div>
+</header>
+
+<div class="container">
+  <div class="card">
+    <h3>Ganti Password</h3>
+    <div class="grid two">
+      <div><label>Password Baru</label><input id="newPass" type="password" /></div>
+      <div><label>Konfirmasi</label><input id="newPass2" type="password" /></div>
+    </div>
+    <div class="footer-actions"><button class="btn primary" id="savePass">Simpan</button></div>
+  </div>
+
+  <div class="card">
+    <h3>Daftar User</h3>
+    <div class="toolbar">
+      <input id="uSearch" placeholder="Cari user..." class="grow"/>
+      <button class="btn" id="uAdd">Tambah</button>
+    </div>
+    <table class="responsive"><thead><tr><th>Username</th><th>Nama</th><th>Role</th><th>Dibuat</th><th class="right">Aksi</th></tr></thead><tbody id="uBody"></tbody></table>
+  </div>
+</div>
+<script type="module" src="components.js"></script>
+<!-- auth.js memuat status pengguna dan logout; wajib sebelum skrip lainnya -->
+<script type="module" src="auth.js"></script>
+<script type="module" src="pages/users.js"></script>
+</body></html>

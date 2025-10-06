@@ -1,0 +1,58 @@
+<!doctype html><html lang="id"><head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Dashboard - KEU LIB</title>
+<link rel="stylesheet" href="styles.css"/>
+    <!-- Auto-redirect to mobile version when accessed from a mobile device. -->
+    <script>
+      (function() {
+        // Detect if the client is a mobile device via user-agent or small viewport.
+        const isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) || window.innerWidth < 640;
+        // Avoid redirect loops: if not already inside the mobile folder, redirect to mobile index
+        if (isMobile && !/\/mobile\//.test(location.pathname)) {
+          const target = 'mobile/index.html';
+          const qs = location.search || '';
+          location.href = target + qs;
+        }
+      })();
+    </script>
+</head><body>
+
+<header class="header">
+  <div class="brand"><img src="assets/logo.png" alt="Logo"/><div class="title"><span>PT. Losari Indah Baliem</span><small>KEU LIB</small></div></div>
+  <nav class="nav">
+    <a class="btn active" href="index.html">Dashboard</a>
+    <a class="btn" href="entries.html">Jurnal</a>
+    <a class="btn" href="reports.html">Laporan</a>
+    <a class="btn" href="payroll.html">Payroll</a>
+    <a class="btn" href="employees.html">Karyawan</a>
+    <a class="btn" href="projects.html" data-role="manager">Proyek</a>
+    <a class="btn" href="accounts.html" data-role="manager">Akun</a>
+    <a class="btn" href="users.html">User</a>
+  </nav>
+  <div class="user"><div id="currentUser">-</div>&nbsp;<span class="muted" id="currentRole">-</span>&nbsp;<button class="btn secondary" id="logoutBtn">Keluar</button></div>
+</header>
+
+<div class="container">
+  <div class="card">
+    <h3>Ringkasan</h3>
+    <!-- Updated to four summary cards: Sisa Saldo, Pengeluaran Bulan Ini, Pemasukan Bulan Ini, Beban Bulan Ini -->
+    <div class="grid four">
+      <div class="stat"><div class="stat-h">Sisa Saldo (Kas/Bank)</div><div class="stat-v" id="stSaldo">Rp 0</div></div>
+      <div class="stat"><div class="stat-h">Pengeluaran Bulan Ini</div><div class="stat-v" id="stPengeluaran">Rp 0</div></div>
+      <div class="stat"><div class="stat-h">Pemasukan Bulan Ini</div><div class="stat-v" id="stPemasukan">Rp 0</div></div>
+      <div class="stat"><div class="stat-h">Beban Bulan Ini</div><div class="stat-v" id="stBeban">Rp 0</div></div>
+    </div>
+  </div>
+  <div class="card">
+  <h3>Aktivitas Terbaru</h3>
+    <table class="responsive"><thead><tr><th>Tgl</th><th>Proyek</th><th>Debit</th><th>Credit</th><th>Uraian</th><th class="right">Jumlah</th></tr></thead><tbody id="recent"></tbody></table>
+  </div>
+</div>
+<script type="module" src="components.js"></script>
+<!-- auth.js handles user session and logout; must load before other modules -->
+<script type="module" src="auth.js"></script>
+<script type="module" src="pages/index.js"></script>
+
+  <script type="module" src="pages/card-links.js" defer></script>
+</body></html>

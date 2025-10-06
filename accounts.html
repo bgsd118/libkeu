@@ -1,0 +1,80 @@
+<!doctype html><html lang="id"><head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <!-- Auto-redirect to mobile version when accessed from a mobile device. -->
+    <script>
+      (function() {
+        const isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) || window.innerWidth < 640;
+        if (isMobile && !/\/mobile\//.test(location.pathname)) {
+          const mapping = {
+            'index.html': 'mobile/index.html',
+            'entries.html': 'mobile/jurnal.html',
+            'reports.html': 'mobile/laporan.html',
+            'payroll.html': 'mobile/payroll.html',
+            'projects.html': 'mobile/index.html',
+            'accounts.html': 'mobile/index.html',
+            'users.html': 'mobile/index.html'
+          };
+          const file = location.pathname.split('/').pop();
+          const target = mapping[file] || 'mobile/index.html';
+          location.href = target + location.search;
+        }
+      })();
+    </script>
+<title>Akun (COA)</title><link rel="stylesheet" href="styles.css"/></head>
+<body>
+
+<header class="header">
+  <div class="brand"><img src="assets/logo.png" alt="Logo"/><div class="title"><span>PT. Losari Indah Baliem</span><small>KEU LIB</small></div></div>
+  <nav class="nav">
+    <a class="btn" href="index.html">Dashboard</a>
+    <a class="btn" href="entries.html">Jurnal</a>
+    <a class="btn" href="reports.html">Laporan</a>
+    <a class="btn" href="payroll.html">Payroll</a>
+    <a class="btn" href="employees.html">Karyawan</a>
+    <a class="btn" href="projects.html" data-role="manager">Proyek</a>
+    <a class="btn active" href="accounts.html" data-role="manager">Akun</a>
+    <a class="btn" href="users.html">User</a>
+  </nav>
+  <div class="user"><div id="currentUser">-</div>&nbsp;<span class="muted" id="currentRole">-</span>&nbsp;<button class="btn secondary" id="logoutBtn">Keluar</button></div>
+</header>
+
+<div class="container">
+  <!-- Toolbar untuk menampilkan form input akun -->
+  <div class="toolbar"><button class="btn" id="toggleAccountForm">Input Akun</button></div>
+  <!-- Kartu form input akun -->
+  <div class="card hide" id="accountFormCard">
+    <h3>Input Akun</h3>
+    <div class="grid two">
+      <div><label>Kode</label><input id="acCode"/></div>
+      <div><label>Nama Akun</label><input id="acName"/></div>
+    </div>
+    <div><label>Kategori</label>
+      <select id="acCategory">
+        <option value="Asset">Asset</option>
+        <option value="Liability">Liability</option>
+        <option value="Equity">Equity</option>
+        <option value="Income">Income</option>
+        <option value="Expense">Expense</option>
+      </select>
+    </div>
+    <div class="footer-actions"><button class="btn primary" id="acSave">Simpan</button></div>
+  </div>
+  <!-- Kartu daftar akun -->
+  <div class="card">
+    <h3>Daftar Akun</h3>
+    <div class="toolbar"><input id="aSearch" placeholder="Cari akun/kode..." class="grow"/></div>
+    <!-- Import data akun and download template -->
+    <div class="file-inline">
+      <a class="btn" href="api/template_accounts.json" download>Download Template JSON</a>
+      <input type="file" id="accImpFile" accept="application/json,.json"/>
+      <button class="btn" id="impAccBtn">Import Data</button>
+    </div>
+    <table class="responsive"><thead><tr><th>Kode</th><th>Nama</th><th>Kategori</th><th class="right">Aksi</th></tr></thead><tbody id="aBody"></tbody></table>
+  </div>
+</div>
+<script type="module" src="components.js"></script>
+<!-- auth.js handles user session and logout; load it before other modules -->
+<script type="module" src="auth.js"></script>
+<script type="module" src="pages/accounts.js"></script>
+</body></html>

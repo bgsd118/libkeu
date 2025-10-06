@@ -1,0 +1,130 @@
+<!doctype html><html lang="id"><head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <!-- Auto-redirect to mobile version when accessed from a mobile device. -->
+    <script>
+      (function() {
+        const isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) || window.innerWidth < 640;
+        if (isMobile && !/\/mobile\//.test(location.pathname)) {
+          const mapping = {
+            'index.html': 'mobile/index.html',
+            'entries.html': 'mobile/jurnal.html',
+            'reports.html': 'mobile/laporan.html',
+            'payroll.html': 'mobile/payroll.html',
+            'projects.html': 'mobile/index.html',
+            'accounts.html': 'mobile/index.html',
+            'users.html': 'mobile/index.html'
+          };
+          const file = location.pathname.split('/').pop();
+          const target = mapping[file] || 'mobile/index.html';
+          location.href = target + location.search;
+        }
+      })();
+    </script>
+<title>Laporan</title><link rel="stylesheet" href="styles.css"/></head>
+<body>
+
+<header class="header">
+  <div class="brand"><img src="assets/logo.png" alt="Logo"/><div class="title"><span>PT. Losari Indah Baliem</span><small>KEU LIB</small></div></div>
+  <nav class="nav">
+    <a class="btn" href="index.html">Dashboard</a>
+    <a class="btn" href="entries.html">Jurnal</a>
+    <a class="btn active" href="reports.html">Laporan</a>
+    <a class="btn" href="payroll.html">Payroll</a>
+    <a class="btn" href="employees.html">Karyawan</a>
+    <a class="btn" href="projects.html" data-role="manager">Proyek</a>
+    <a class="btn" href="accounts.html" data-role="manager">Akun</a>
+    <a class="btn" href="users.html">User</a>
+  </nav>
+  <div class="user"><div id="currentUser">-</div>&nbsp;<span class="muted" id="currentRole">-</span>&nbsp;<button class="btn secondary" id="logoutBtn">Keluar</button></div>
+</header>
+
+<div class="container">
+  <div class="card">
+    <div class="toolbar">
+      <button class="btn primary" id="tabMonthly">Bulanan</button>
+      <button class="btn" id="tabProject">Per Proyek</button>
+      <button class="btn" id="tabOverall">Keseluruhan</button>
+      <button class="btn" id="tabAccount">Per Akun</button>
+      <span class="muted">Pilih tab untuk jenis laporan</span><span class="grow"></span>
+      <!-- Global account filter (opsional) -->
+      <input id="accFilter" placeholder="Filter Akun (opsional)" style="width:200px" list="accList"/>
+      <datalist id="accList"></datalist>
+    </div>
+    <div id="panelMonthly">
+      <div class="toolbar">
+        <!-- Pilih bulan dan akun untuk laporan detail -->
+        <input id="month" type="month" style="width:180px" inputmode="none" onkeydown="return false;"/>
+        <button class="btn secondary" id="exportMonthly">Export PDF</button>
+      </div>
+      <table class="responsive">
+        <thead>
+          <tr>
+            <th>Tgl</th>
+            <th>Uraian</th>
+            <th class="right">Masuk</th>
+            <th class="right">Keluar</th>
+            <th class="right">Saldo</th>
+          </tr>
+        </thead>
+        <tbody id="tbMonthly"></tbody>
+        <tfoot id="tfMonthly"></tfoot>
+      </table>
+    </div>
+    <div id="panelProject" class="hide">
+      <div class="toolbar">
+        <!-- Pilih proyek untuk laporan detail -->
+        <select id="projFilter" style="width:200px">
+          <option value="">Pilih Proyek</option>
+        </select>
+        <button class="btn secondary" id="exportProject">Export PDF</button>
+      </div>
+      <table class="responsive">
+        <thead>
+          <tr>
+            <th>Tgl</th>
+            <th>Uraian</th>
+            <th class="right">Masuk</th>
+            <th class="right">Keluar</th>
+            <th class="right">Saldo</th>
+          </tr>
+        </thead>
+        <tbody id="tbProject"></tbody>
+        <tfoot id="tfProject"></tfoot>
+      </table>
+    </div>
+    <div id="panelOverall" class="hide">
+      <div class="toolbar"><span class="muted">Ringkasan per akun (saldo = debit - kredit)</span></div>
+      <table class="responsive"><thead><tr><th>Kode</th><th>Nama</th><th>Kategori</th><th class="right">Debit</th><th class="right">Kredit</th><th class="right">Saldo</th></tr></thead><tbody id="tbOverall"></tbody></table>
+    </div>
+
+    <!-- Panel for per-account ledger -->
+    <div id="panelAccount" class="hide">
+      <div class="toolbar">
+        <!-- Pilih akun untuk laporan ledger -->
+        <select id="accSelect" style="width:200px"></select>
+        <button class="btn secondary" id="exportAccount">Export PDF</button>
+      </div>
+      <table class="responsive">
+        <thead>
+          <tr>
+            <th>Tgl</th>
+            <th>Uraian</th>
+            <th class="right">Debit</th>
+            <th class="right">Kredit</th>
+            <th class="right">Saldo</th>
+          </tr>
+        </thead>
+        <tbody id="tbAccount"></tbody>
+        <tfoot id="tfAccount"></tfoot>
+      </table>
+    </div>
+  </div>
+</div>
+<script type="module" src="components.js"></script>
+<!-- auth.js memuat status pengguna dan logout; wajib sebelum skrip lainnya -->
+<script type="module" src="auth.js"></script>
+<script type="module" src="pages/reports_v3.js"></script>
+
+  <script type="module" src="pages/reports-url-tab.js" defer></script>
+</body></html>

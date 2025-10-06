@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Data Karyawan - KEU LIB</title>
+  <!-- Auto-redirect to mobile version when accessed from a mobile device. -->
+  <script type="module" src="redirect.js"></script>
+  <link rel="stylesheet" href="styles.css"/>
+</head>
+<body>
+<header class="header">
+  <div class="brand"><img src="assets/logo.png" alt="Logo"/><div class="title"><span>PT. Losari Indah Baliem</span><small>KEU LIB</small></div></div>
+  <nav class="nav">
+    <a class="btn" href="index.html">Dashboard</a>
+    <a class="btn" href="entries.html">Jurnal</a>
+    <a class="btn" href="reports.html">Laporan</a>
+    <a class="btn" href="payroll.html">Payroll</a>
+    <a class="btn" href="projects.html" data-role="manager">Proyek</a>
+    <a class="btn" href="accounts.html" data-role="manager">Akun</a>
+    <a class="btn active" href="employees.html">Karyawan</a>
+    <a class="btn" href="users.html">User</a>
+  </nav>
+  <div class="user"><div id="currentUser">-</div>&nbsp;<span class="muted" id="currentRole">-</span>&nbsp;<button class="btn secondary" id="logoutBtn">Keluar</button></div>
+</header>
+
+<div class="wrap">
+  <h1>Data Karyawan</h1>
+  <p class="muted">Kelola data karyawan: tambah, lihat daftar, ekspor, dan impor karyawan.</p>
+  
+  <!-- Action buttons -->
+  <div class="actions gap12 flex-wrap">
+    <button class="btn btn-primary" id="btnToggleAddEmp">Tambah Karyawan</button>
+    <button class="btn btn-secondary" id="btnShowEmpList">Daftar Karyawan</button>
+    <button class="btn btn-secondary" id="btnExportEmpPDF">Export Data Karyawan (PDF)</button>
+    <input type="file" id="empCsvFile" accept=".csv,.txt" class="hidden"/>
+    <button class="btn btn-secondary" id="btnImportEmpCSV">Import Karyawan (CSV)</button>
+    <button class="btn btn-secondary" id="btnDownloadEmpTemplate">Unduh Template Karyawan</button>
+  </div>
+
+  <!-- Form to add/edit employee -->
+  <div class="card mt12 hidden" id="empFormCard">
+    <h3>Form Karyawan</h3>
+    <div class="grid">
+      <div>
+        <label>Nama</label>
+        <input type="text" id="empName" placeholder="Nama karyawan"/>
+      </div>
+      <div>
+        <label>Posisi</label>
+        <input type="text" id="empPosition" placeholder="Posisi/jabatan"/>
+      </div>
+      <div>
+        <label>Gaji Pokok</label>
+        <input type="number" id="empBase" step="0.01"/>
+      </div>
+      <div>
+        <label>Tunjangan</label>
+        <input type="number" id="empAllow" step="0.01"/>
+      </div>
+      <div>
+        <label>No. Rekening</label>
+        <input type="text" id="empBank" placeholder="Nomor rekening"/>
+      </div>
+      <div>
+        <label>Status</label>
+        <select id="empStatus">
+          <option value="Tetap">Tetap</option>
+          <option value="Kontrak">Kontrak</option>
+        </select>
+      </div>
+    </div>
+    <div class="actions mt12">
+      <button class="btn btn-primary" id="btnSaveEmp">Simpan</button>
+      <button class="btn" id="btnCancelEmp">Batal</button>
+    </div>
+  </div>
+
+  <!-- Table of employees -->
+  <div class="card mt12 hidden" id="empListCard">
+    <h3>Daftar Karyawan</h3>
+    <div class="actions mb8">
+      <button class="btn" id="btnCloseEmpList">Tutup</button>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th><th>Nama</th><th>Posisi</th><th class="right">Gaji Pokok</th><th class="right">Tunjangan</th><th>No. Rekening</th><th>Status</th><th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody id="empTableBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<script type="module" src="components.js"></script>
+<script type="module" src="auth.js"></script>
+<script type="module" src="pages/employees.js"></script>
+</body>
+</html>

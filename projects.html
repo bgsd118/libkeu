@@ -1,0 +1,82 @@
+<!doctype html><html lang="id"><head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <!-- Auto-redirect to mobile version when accessed from a mobile device. -->
+    <script>
+      (function() {
+        const isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) || window.innerWidth < 640;
+        if (isMobile && !/\/mobile\//.test(location.pathname)) {
+          const mapping = {
+            'index.html': 'mobile/index.html',
+            'entries.html': 'mobile/jurnal.html',
+            'reports.html': 'mobile/laporan.html',
+            'payroll.html': 'mobile/payroll.html',
+            'projects.html': 'mobile/index.html',
+            'accounts.html': 'mobile/index.html',
+            'users.html': 'mobile/index.html'
+          };
+          const file = location.pathname.split('/').pop();
+          const target = mapping[file] || 'mobile/index.html';
+          location.href = target + location.search;
+        }
+      })();
+    </script>
+<title>Proyek</title><link rel="stylesheet" href="styles.css"/></head>
+<body>
+
+<header class="header">
+  <div class="brand"><img src="assets/logo.png" alt="Logo"/><div class="title"><span>PT. Losari Indah Baliem</span><small>KEU LIB</small></div></div>
+  <nav class="nav">
+    <a class="btn" href="index.html">Dashboard</a>
+    <a class="btn" href="entries.html">Jurnal</a>
+    <a class="btn" href="reports.html">Laporan</a>
+    <a class="btn" href="payroll.html">Payroll</a>
+    <a class="btn" href="employees.html">Karyawan</a>
+    <a class="btn active" href="projects.html" data-role="manager">Proyek</a>
+    <a class="btn" href="accounts.html" data-role="manager">Akun</a>
+    <a class="btn" href="users.html">User</a>
+  </nav>
+  <div class="user"><div id="currentUser">-</div>&nbsp;<span class="muted" id="currentRole">-</span>&nbsp;<button class="btn secondary" id="logoutBtn">Keluar</button></div>
+</header>
+
+<div class="container">
+  <!-- Toolbar untuk menampilkan form input proyek -->
+  <div class="toolbar"><button class="btn" id="toggleProjectForm">Input Proyek</button></div>
+  <!-- Kartu form input proyek, tersembunyi secara default -->
+  <div class="card hide" id="projectFormCard">
+    <h3>Input Proyek</h3>
+    <div class="grid two">
+      <div><label>ID</label><input id="prId"/></div>
+      <div><label>Nama Proyek</label><input id="prName"/></div>
+    </div>
+    <div class="grid two">
+      <div><label>Klien</label><input id="prClient"/></div>
+      <div class="grid two"><label>Rentang</label>
+        <div><input id="prStart" type="date"/></div>
+        <div><input id="prEnd" type="date"/></div>
+      </div>
+    </div>
+    <div class="grid two">
+      <div><label>Nilai Kontrak</label><input id="prContract" type="number" step="1"/></div>
+      <div><label>Nilai Tertagih</label><input id="prBilled" type="number" step="1"/></div>
+    </div>
+    <div class="footer-actions"><button class="btn primary" id="prSave">Simpan</button></div>
+  </div>
+  <!-- Kartu daftar proyek -->
+  <div class="card">
+    <h3>Daftar Proyek</h3>
+    <div class="toolbar"><input id="pSearch" placeholder="Cari proyek..." class="grow"/></div>
+    <!-- Import data proyek and download template -->
+    <div class="file-inline">
+      <a class="btn" href="api/template_projects.json" download>Download Template JSON</a>
+      <input type="file" id="projImpFile" accept="application/json,.json"/>
+      <button class="btn" id="impProjBtn">Import Data</button>
+    </div>
+    <table class="responsive"><thead><tr><th>Kode</th><th>Nama</th><th>Klien</th><th>Rentang</th><th>Kontrak</th><th>Tertagih</th><th class="right">Aksi</th></tr></thead><tbody id="pBody"></tbody></table>
+  </div>
+</div>
+<script type="module" src="components.js"></script>
+<!-- auth.js handles user session and logout button; load it before other modules -->
+<script type="module" src="auth.js"></script>
+<script type="module" src="pages/projects.js"></script>
+</body></html>

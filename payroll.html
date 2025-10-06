@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="id">
+<header class="header">
+  <div class="brand"><img src="assets/logo.png" alt="Logo"/><div class="title"><span>PT. Losari Indah Baliem</span><small>KEU LIB</small></div></div>
+  <nav class="nav">
+    <a class="btn" href="index.html">Dashboard</a>
+    <a class="btn" href="entries.html">Jurnal</a>
+    <a class="btn" href="reports.html">Laporan</a>
+    <a class="btn active" href="payroll.html">Payroll</a>
+    <a class="btn" href="employees.html">Karyawan</a>
+    <a class="btn" href="projects.html" data-role="manager">Proyek</a>
+    <a class="btn" href="accounts.html" data-role="manager">Akun</a>
+    <a class="btn" href="users.html">User</a>
+  </nav>
+  <div class="user"><div id="currentUser">-</div>&nbsp;<span class="muted" id="currentRole">-</span>&nbsp;<button class="btn secondary" id="logoutBtn">Keluar</button></div>
+</header>
+  <meta charset="utf-8">
+  <title>Payroll (Desktop)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- Auto-redirect to mobile version when accessed from a mobile device moved to external file -->
+    <script type="module" src="redirect.js"></script>
+  <link href="styles.css" rel="stylesheet"/>
+  <!-- Custom styles for the payroll page moved to external CSS -->
+  <link href="payroll.css" rel="stylesheet"/>
+  <div class="wrap">
+    <h1>Payroll</h1>
+    <p class="muted">Skema: gaji tetap + potongan kasbon. Fokus versi desktop.</p>
+
+    <div class="row">
+
+      <!-- Card for period payroll generation -->
+      <div class="card flex1">
+        <h3>Generate Gaji Periode</h3>
+        <div class="grid">
+          <div>
+            <label>Karyawan</label>
+            <select id="empPer"></select>
+          </div>
+          <div>
+            <label>Dari Bulan</label>
+            <input type="month" id="startMonthP"/>
+          </div>
+          <div>
+            <label>Sampai Bulan</label>
+            <input type="month" id="endMonthP"/>
+          </div>
+          <div>
+            <label>Gaji Pokok</label>
+            <input type="number" id="baseP" step="0.01" placeholder="Auto dari karyawan" disabled/>
+          </div>
+          <div>
+            <label>Tunjangan</label>
+            <input type="number" id="allowP" step="0.01" placeholder="Auto dari karyawan" disabled/>
+          </div>
+          <div>
+            <label>Total Kasbon Periode</label>
+            <input type="number" id="kasbonTotalP" step="0.01" disabled/>
+          </div>
+          <div>
+            <label>Cicilan Kasbon</label>
+            <input type="number" id="kasbonDeductP" step="0.01" value="0"/>
+          </div>
+          <div>
+            <label>Potongan Lain</label>
+            <input type="number" id="potlainP" step="0.01" value="0"/>
+          </div>
+          <div>
+            <label>Keterangan</label>
+            <input type="text" id="noteP" placeholder="Catatan (opsional)"/>
+          </div>
+        </div>
+        <!-- Container for dynamic monthly salary inputs (will be populated via JS) -->
+        <div id="salaryBreakdownP" class="grid mt8"></div>
+        <div class="totals">
+          <div class="card">
+            <div class="muted">Gaji Kotor</div>
+            <div id="grossP" class="right nowrap">Rp 0</div>
+          </div>
+          <div class="card">
+            <div class="muted">Total Potongan</div>
+            <div id="deductP" class="right nowrap">Rp 0</div>
+          </div>
+          <div class="card">
+            <div class="muted">Gaji Bersih</div>
+            <div id="netP" class="right nowrap"><b>Rp 0</b></div>
+          </div>
+          <div class="card">
+            <div class="muted">Posting Jurnal</div>
+            <select id="postP" class="w100">
+              <option value="0">Tidak</option>
+              <option value="1">Ya (Debit 502 Beban Gaji, Kredit 101 Kas)</option>
+            </select>
+          </div>
+        </div>
+        <div class="actions mt12">
+          <button class="btn btn-primary" id="btnGenPer">Generate &amp; Simpan</button>
+          <button class="btn btn-secondary" id="btnSlipPer">Cetak Slip PDF</button>
+        </div>
+      </div>
+
+      <!-- Keep the legacy manual kasbon card hidden for backward compatibility -->
+      <div class="card flex1 hidden" id="cardKasbonOld">
+        <h3>Input Kasbon</h3>
+        <div class="grid">
+          <div>
+            <label>Karyawan</label>
+            <select id="empK"></select>
+          </div>
+          <div>
+            <label>Tanggal</label>
+            <input type="date" id="tglK"/>
+          </div>
+          <div>
+            <label>Jumlah</label>
+            <input type="number" id="amountK" step="0.01"/>
+          </div>
+          <div>
+            <label>Keterangan</label>
+            <input type="text" id="ketK" placeholder="Kasbon bulan ..."/>
+          </div>
+        </div>
+        <div class="actions mt12">
+          <button class="btn btn-primary" id="btnKasbon">Simpan Kasbon</button>
+        </div>
+        <p class="muted">Kasbon otomatis mengurangi gaji bulan yang sama.</p>
+      </div>
+    </div>
+
+    <!-- Actions: kasbon dan rincian kasbon/panjar -->
+    <div class="actions mt24 gap12 flex-wrap">
+      <button class="btn btn-secondary" id="btnToggleKasbon">Kasbon</button>
+      <button class="btn btn-secondary" id="btnToggleRincianKasbon">Rincian Kasbon</button>
+      <button class="btn btn-secondary" id="btnToggleRincianPayroll">Rincian Gaji</button>
+    </div>
+
+    <!-- New card: Kasbon management (manual input and import) -->
+    <div class="card mt12 hidden" id="cardKasbon">
+      <h3>Kasbon</h3>
+      <div class="grid">
+        <div>
+          <label>Karyawan</label>
+          <select id="kasEmp"></select>
+        </div>
+        <div>
+          <label>Tanggal</label>
+          <input type="date" id="kasDate"/>
+        </div>
+        <div>
+          <label>Jumlah</label>
+          <input type="number" id="kasAmt" step="0.01" placeholder="0"/>
+        </div>
+        <div>
+          <label>Keterangan</label>
+          <input type="text" id="kasNote" placeholder="Keterangan kasbon"/>
+        </div>
+      </div>
+      <div class="actions mt12">
+        <button class="btn btn-primary" id="btnSaveKasbon">Simpan Kasbon</button>
+      </div>
+      <hr/>
+      <h4>Import Kasbon (Excel/CSV)</h4>
+      <p class="muted">Kolom: <b>Nama</b>, <b>Tanggal (YYYY-MM-DD)</b>, <b>Keterangan</b>, <b>Nominal</b></p>
+      <div class="grid">
+        <div>
+          <label>Upload</label>
+          <input type="file" id="kasbonFile" accept=".csv,.xlsx,.xls"/>
+        </div>
+      </div>
+      <div class="actions mt8 gap8 flex-wrap">
+        <button class="btn btn-secondary" id="btnKasbonTemplate">Unduh Template CSV</button>
+        <button class="btn btn-primary" id="btnImportKasbon">Import</button>
+      </div>
+    </div>
+
+    <!-- New card: Rincian Kasbon/Panjar per karyawan -->
+    <div class="card mt12 hidden" id="cardRincianKasbon">
+      <h3>Rincian Kasbon/Panjar</h3>
+      <div class="actions mb8 gap8 align-center flex-wrap">
+        <label>Mulai</label>
+        <input type="month" id="rincianStart" class="w160"/>
+        <label>Sampai</label>
+        <input type="month" id="rincianEnd" class="w160"/>
+        <label>Karyawan</label>
+        <select id="rincianEmpFilter" class="w160"></select>
+        <button class="btn btn-secondary" id="btnRefreshRincianKasbon">Tampilkan</button>
+        <!-- Export kasbon/panjar details or recap as PDF -->
+        <button class="btn btn-secondary" id="btnExportRincianKasbon">Export PDF</button>
+      </div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <!-- Header will be updated dynamically by loadKasbonRincian -->
+            <tr><th>Tanggal</th><th>Keterangan</th><th class="right">Nominal</th></tr>
+          </thead>
+          <tbody id="rincianKasbonBody">
+            <tr><td colspan="3" class="empty">Pilih karyawan dan periode untuk melihat rincian.</td></tr>
+          </tbody>
+          <tfoot>
+            <tr><td colspan="2" class="total">TOTAL</td><td class="total right" id="rincianKasbonTotal">Rp0</td></tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+
+    <!-- New card: Rincian Gaji / Pengajian per karyawan -->
+    <div class="card mt12 hidden" id="cardRincianPayroll">
+      <h3>Rincian Gaji/Pengajian</h3>
+      <div class="actions mb8 gap8 align-center flex-wrap">
+        <label>Mulai</label>
+        <input type="month" id="rincianPayrollStart" class="w160"/>
+        <label>Sampai</label>
+        <input type="month" id="rincianPayrollEnd" class="w160"/>
+        <label>Karyawan</label>
+        <select id="rincianPayrollEmp" class="w160"></select>
+        <button class="btn btn-secondary" id="btnRefreshRincianPayroll">Tampilkan</button>
+        <button class="btn btn-secondary" id="btnExportRincianPayroll">Export PDF</button>
+      </div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead id="rincianPayrollHead">
+            <tr>
+              <th>Tanggal</th>
+              <th>Karyawan</th>
+              <th class="right">Gaji Kotor</th>
+              <th class="right">Potongan Kasbon</th>
+              <th class="right">Potongan Lain</th>
+              <th class="right">Total Potongan</th>
+              <th class="right">Gaji Bersih</th>
+            </tr>
+          </thead>
+          <tbody id="rincianPayrollBody">
+            <tr><td colspan="7" class="empty">Pilih karyawan dan periode untuk melihat rincian.</td></tr>
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colspan="2" class="total right">TOTAL</td>
+              <td class="total right" id="totalGross">Rp0</td>
+              <td class="total right" id="totalKasbonPot">Rp0</td>
+              <td class="total right" id="totalPotLain">Rp0</td>
+              <td class="total right" id="totalPotongan">Rp0</td>
+              <td class="total right" id="totalNet">Rp0</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+
+    <div class="card mt12">
+      <h3>Daftar Payroll</h3>
+      <div class="actions mb8 gap8 flex-wrap">
+        <label>Cari</label>
+        <input type="text" id="paySearch" placeholder="Cari ..." class="w160" />
+        <label>Karyawan</label>
+        <select id="payEmpFilter" class="w160"></select> 
+        <button class="btn btn-secondary" id="btnReload">Cari</button>
+      </div>
+      <table id="tbl">
+        <thead>
+          <tr>
+            <th>Tanggal</th>
+            <th>Karyawan</th>
+            <th class="right">Gaji Kotor</th>
+            <th class="right">Potongan</th>
+            <th class="right">Gaji Bersih</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+<script type="module" src="components.js"></script>
+<!-- auth.js handles user session and logout; load it before other modules -->
+<script type="module" src="auth.js"></script>
+<script type="module" src="pages/payroll.js"></script>
+</body></html>

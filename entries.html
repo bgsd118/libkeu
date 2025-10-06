@@ -1,0 +1,90 @@
+<!doctype html><html lang="id"><head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <!-- Auto-redirect to mobile version when accessed from a mobile device. -->
+    <script>
+      (function() {
+        const isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) || window.innerWidth < 640;
+        if (isMobile && !/\/mobile\//.test(location.pathname)) {
+          const mapping = {
+            'index.html': 'mobile/index.html',
+            'entries.html': 'mobile/jurnal.html',
+            'reports.html': 'mobile/laporan.html',
+            'payroll.html': 'mobile/payroll.html',
+            'projects.html': 'mobile/index.html',
+            'accounts.html': 'mobile/index.html',
+            'users.html': 'mobile/index.html'
+          };
+          const file = location.pathname.split('/').pop();
+          const target = mapping[file] || 'mobile/index.html';
+          location.href = target + location.search;
+        }
+      })();
+    </script>
+<title>Jurnal Umum</title><link rel="stylesheet" href="styles.css"/></head>
+<body>
+
+<header class="header">
+  <div class="brand"><img src="assets/logo.png" alt="Logo"/><div class="title"><span>PT. Losari Indah Baliem</span><small>KEU LIB</small></div></div>
+  <nav class="nav">
+    <a class="btn" href="index.html">Dashboard</a>
+    <a class="btn active" href="entries.html">Jurnal</a>
+    <a class="btn" href="reports.html">Laporan</a>
+    <a class="btn" href="payroll.html">Payroll</a>
+    <a class="btn" href="employees.html">Karyawan</a>
+    <a class="btn" href="projects.html" data-role="manager">Proyek</a>
+    <a class="btn" href="accounts.html" data-role="manager">Akun</a>
+    <a class="btn" href="users.html">User</a>
+  </nav>
+  <div class="user"><div id="currentUser">-</div>&nbsp;<span class="muted" id="currentRole">-</span>&nbsp;<button class="btn secondary" id="logoutBtn">Keluar</button></div>
+</header>
+
+<div class="container">
+  <!-- Toolbar to toggle journal input form -->
+  <div class="toolbar"><button class="btn" id="toggleEntryForm">Input Jurnal</button></div>
+  <div class="card hide" id="entryFormCard">
+    <h3>Input Jurnal</h3><p class='muted'>Isikan transaksi lalu klik <b>Tambah</b>. Pilih akun & proyek dari daftar.</p>
+    <div class="grid three">
+      <div><label>Tanggal</label><input id="eDate" type="date"/></div>
+      <div><label>Proyek</label><input id="eProject" list="prjList" placeholder="PRJ001"/><datalist id="prjList"></datalist></div>
+      <div><label>Jumlah</label><input id="eAmount" type="number" step="1"/></div>
+    </div>
+    <div class="grid two">
+      <div><label>Debit (akun)</label><select id="eDebit"></select></div>
+      <div><label>Credit (akun)</label><select id="eCredit"></select></div>
+    </div>
+    <div>
+      <label>Uraian</label><input id="eDesc"/>
+    </div>
+    <div class="footer-actions"><button class="btn primary" id="addBtn">Tambah</button></div>
+  </div>
+
+  <div class="card">
+    <h3>Daftar Jurnal</h3>
+    <div class="toolbar">
+      <input id="search" placeholder="Cari uraian/proyek/akun..." class="grow"/>
+      <input id="from" type="date"/><input id="to" type="date"/>
+      <input id="fProj" placeholder="ID Proyek" style="width:160px"/>
+      <input id="fAcc" placeholder="Kode Akun" style="width:140px"/>
+      <button class="btn" id="apply">Filter</button>
+      <a class="btn secondary" id="expPdf" href="#">Export PDF</a>
+    </div>
+    <div class="file-inline">
+      <a class="btn" href="api/template_transactions.json" download>Download Template JSON</a>
+      <a class="btn" href="assets/template_transactions.csv" download>Download Template CSV</a>
+      <a class="btn" href="api/template_xlsx.php">Download Template XLSX</a>
+      <!-- Allow importing from JSON or CSV templates -->
+      <input type="file" id="impFile" accept="application/json,.json,text/csv,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,.xlsx,application/vnd.ms-excel,.xls"/>
+      <button class="btn" id="impBtn">Import Template</button>
+    </div>
+    <table class="responsive"><thead><tr>
+      <th>Tgl</th><th>Proyek</th><th>Debit</th><th>Credit</th><th>Uraian</th><th class="right">Jumlah</th><th class="right">Aksi</th>
+    </tr></thead><tbody id="body"></tbody></table>
+    <div class="toolbar"><div class="muted" id="meta"></div><div class="footer-actions"><button class="btn" id="prev">Prev</button><button class="btn" id="next">Next</button></div></div>
+  </div>
+</div>
+<script type="module" src="components.js"></script>
+<!-- auth.js handles user session and logout button; it should be loaded before other modules -->
+<script type="module" src="auth.js"></script>
+<script type="module" src="pages/entries.js"></script>
+</body></html>

@@ -1,0 +1,12 @@
+# Ensure correct MIME for modules
+AddType text/javascript .js .mjs
+# Security headers
+Header set X-Content-Type-Options "nosniff"
+Header always set X-Frame-Options "SAMEORIGIN"
+Header set Referrer-Policy "no-referrer-when-downgrade"
+# CSP: only same-origin scripts; no inline
+Header set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'self'; frame-ancestors 'self'"
+# Static caching (API PHP will output no-store)
+<FilesMatch "\.(css|js|png|jpg|jpeg|svg|woff2?)$">
+  Header set Cache-Control "public, max-age=604800"
+</FilesMatch>
